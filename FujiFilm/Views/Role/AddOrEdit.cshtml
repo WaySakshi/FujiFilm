@@ -1,0 +1,82 @@
+﻿@model FujiFilmModel.RoleModel.RoleViewModel
+
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<form id="roleForm">
+    @if (Model.Id != 0)
+    {
+        <input type="hidden" name="Id" value="@Model.Id" />
+    }
+
+    <div class="mb-3">
+        <label for="RoleName" class="form-label">Role Name</label>
+        <input type="text" class="form-control" id="RoleName" name="RoleName" value="@Model.RoleName" required />
+        <span asp-validation-for="RoleName" style="color:red!important"></span>
+    </div>
+    <div class="mb-3 form-check">
+        <input type="hidden" name="IsActive" value="false" />
+        <input type="checkbox" class="form-check-input" id="IsActive" name="IsActive" value="true" @(Model.IsActive ? "checked" : "") />
+        <label class="form-check-label" for="IsActive">Is Active</label>
+    </div>
+
+
+    <div class="text-end">
+        <button type="button" class="btn btn-secondary me-2" onclick="roleWindow.close()"><i class="fa-solid fa-xmark me-1"></i>Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="submitRoleForm()"><i class="fa-solid fa-floppy-disk me-1"></i>Save</button>
+    </div>
+</form>
+
+<script>
+        function submitRoleForm() {
+        if (!$("#roleForm").valid()) return;
+
+        // Get form data as object
+        var formData = $("#roleForm").serializeArray();
+
+        // Manually fix checkbox value
+        var isActive = $("#IsActive").is(":checked");
+        // Remove any existing IsActive from serializeArray
+        formData = formData.filter(f => f.name !== "IsActive");
+        // Add the correct value
+        formData.push({ name: "IsActive", value: isActive });
+
+        $.ajax({
+            url: '@Url.Action("AddOrEdit", "Role")',
+            type: 'POST',
+            data: $.param(formData), // convert back to query string
+            success: function (response) {
+                if (response.success) {
+                    roleWindow.close();
+                    $("#gridRole").data("kendoGrid").dataSource.read();
+                    showToast("Saved successfully!", "success");
+                } else {
+                    showToast(response.message || "Something went wrong!", "error");
+                }
+            },
+            error: function () {
+                showToast("Server error occurred!", "error");
+            }
+        });
+    }
+
+</script>
+<style>
+    #roleForm .btn-primary {
+        background: linear-gradient(90deg, #002d62, #0071bc);
+        border: none;
+        .toast-message
+
+    {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #002d62;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        z-index: 9999;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        font-weight: 500;
+    }
+    }
+ </style>

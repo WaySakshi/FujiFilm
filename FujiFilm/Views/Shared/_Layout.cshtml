@@ -1,0 +1,258 @@
+@using Microsoft.AspNetCore.Identity
+@using System.Security.Claims
+@inject IHttpContextAccessor HttpContextAccessor
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FujiFilm</title>
+
+@*     <link href="~/lib/kendo/styles/kendo.default-v2.min.css" rel="stylesheet" /> *@
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- Kendo UI -->
+    <link href="https://cdn.kendostatic.com/2025.3.1002/styles/kendo.bootstrap-v5.min.css" rel="stylesheet" />
+    <link href="https://kendo.cdn.telerik.com/themes/7.0.2/bootstrap/bootstrap-main.css" rel="stylesheet" />
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/FujiFilm.styles.css" asp-append-version="true" />
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- Kendo JS -->
+    <script src="https://unpkg.com/jszip/dist/jszip.min.js"></script>
+    <script src="https://cdn.kendostatic.com/2025.3.1002/js/kendo.all.min.js"></script>
+    <script src="https://cdn.kendostatic.com/2025.3.1002/js/kendo.aspnetmvc.min.js"></script>
+
+    <!-- jQuery validation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+
+    <style>
+        /* Full-page height layout */
+            html, body {
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            /* Use flexbox layout for body */
+            body {
+                display: flex;
+                flex-direction: column;
+                min-height: 100vh; /* ensures full viewport height */
+            }
+
+            /* Main content should expand to fill available space */
+            main {
+                flex: 1;
+                overflow-y: auto; /* enables scrolling inside main if content is large */
+                padding-bottom: 10px; /* space above footer */
+            }
+
+        /* Navbar / Header Styling - Shared for all pages */
+        .navbar {
+            background: linear-gradient(90deg, #002d62, #0071bc);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand,
+        .nav-link {
+            color: #fff !important;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+            .nav-link:hover {
+                color: #ffdd57 !important;
+            }
+
+            .nav-link.active {
+                font-weight: 600;
+                color: #ffdd57 !important;
+                border-bottom: 2px solid #ffdd57;
+            }
+
+        /* User name in navbar */
+        .navbar .nav-link .text-warning {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Logout button */
+        .navbar .btn-link.nav-link {
+            color: #fff !important;
+            font-size: 14px;
+            padding: 0;
+            margin: 0;
+        }
+
+            .navbar .btn-link.nav-link:hover {
+                color: #ffdd57 !important;
+                text-decoration: none;
+            }
+
+        /* Page header inside content (optional) */
+        .page-header {
+            background: linear-gradient(90deg, #f9f9f9, #ececec);
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 8px 18px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+
+            .page-header h5 {
+                font-size: 15px;
+                letter-spacing: 0.3px;
+                margin: 0;
+                font-weight: 600;
+            }
+
+        /* Footer styling similar to header */
+        footer.footer {
+            background: linear-gradient(90deg, #002d62, #0071bc); 
+            color: #fff;
+            padding:  0; /* reduced from 12px to 6px */
+            text-align: center;
+            font-size: 12px; /* slightly smaller font */
+            font-weight: 500;
+            box-shadow: 0 -1px 3px rgba(0,0,0,0.1);
+        }
+
+        footer.footer a {
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer.footer {
+        margin-top: auto; 
+        }
+
+
+    </style>
+
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header>
+        <nav class="navbar navbar-expand-lg shadow-sm">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fa-solid fa-camera-retro me-2"></i> FujiFilm
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon text-light"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewData["ActivePage"]?.ToString() == "Home" ? "active" : "")"
+                               asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="fa-solid fa-house me-1"></i> Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewData["ActivePage"]?.ToString() == "User" ? "active" : "")"
+                               asp-area="" asp-controller="User" asp-action="Index">
+                                <i class="fa-solid fa-users me-1"></i> User Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewData["ActivePage"]?.ToString() == "Role" ? "active" : "")"
+                               asp-area="" asp-controller="Role" asp-action="Index">
+                                <i class="fa-solid fa-user-shield me-1"></i> Roles
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center fw-semibold text-dark" 
+                               href="#" id="barcodeDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                               style="transition: color 0.2s;">
+                                <i class="fa-solid fa-barcode me-2 "></i>
+                                BarCode
+                            </a>
+                            <ul class="dropdown-menu shadow-lg border-0 rounded-3 p-2" aria-labelledby="barcodeDropdown" style="min-width: 200px;">
+                                <li>
+                                    <a class="dropdown-item rounded-2 py-2 d-flex align-items-center" href="@Url.Action("Index", "Encrypt", new { IsReprint = false })"
+                                       style="transition: background-color 0.2s, color 0.2s;">
+                                        <i class="fa-solid fa-key text-success me-2"></i> Generate
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item rounded-2 py-2 d-flex align-items-center" href="@Url.Action("Index", "Encrypt", new { IsReprint = true })"
+                                       style="transition: background-color 0.2s, color 0.2s;">
+                                        <i class="fa-solid fa-print text-info me-2"></i> Reprint
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto align-items-center d-flex">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                           <li class="nav-item me-3 d-flex align-items-center">
+                                <span class="nav-link mb-0">
+                                    <i class="fa fa-user text-white me-1"></i> 
+                                    <strong class="text-warning">@User.Identity.Name</strong>
+                                </span>
+                            </li>
+
+                            <li class="nav-item">
+                                <form method="post" asp-controller="Login" asp-action="Logout" class="d-inline">
+                                    <button type="submit" class="btn btn-link nav-link text-white p-0 mb-0">
+                                        <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Login" asp-action="Index">
+                                    <i class="fa-solid fa-right-to-bracket me-1"></i> Login
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container-fluid">
+        <main role="main" class="pb-4">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container text-center">
+            &copy; 2025 FujiFilm | Designed & Developed By -
+            <a href="http://www.wayinfotechsolutions.com/" target="_blank">Way Infotech Solutions Pvt. Ltd.</a>
+        </div>
+    </footer>
+
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

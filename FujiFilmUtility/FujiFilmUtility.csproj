@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.1" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.9" />
+    <PackageReference Include="Telerik.Reporting" Version="19.2.25.1001" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FujiFilmModel\FujiFilmModel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="BcrEncrypt\BcrEncryptFUJI.exe">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

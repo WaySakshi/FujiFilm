@@ -1,0 +1,143 @@
+﻿@model FujiFilmModel.UserModel.UserViewModel
+
+<form id="userForm" asp-action="_AddOrEdit" asp-controller="User" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" type="email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="PhoneNumber" class="form-label"></label>
+            <input asp-for="PhoneNumber" class="form-control" />
+            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="UserName" class="form-label"></label>
+            <input asp-for="UserName" class="form-control" />
+            <span asp-validation-for="UserName" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" type="password" class="form-control" />
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="ConfirmPassword" class="form-label"></label>
+            <input asp-for="ConfirmPassword" type="password" class="form-control" />
+            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="RoleId" class="form-label">Role</label>
+            <select asp-for="RoleId" class="form-control" id="RoleDropdown">
+                <option value="">Select Role</option>
+            </select>
+            <span asp-validation-for="RoleId" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6 d-flex align-items-center">
+            <div class="form-check mt-4">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label">Is Active?</label>
+            </div>
+        </div>
+    </div>
+
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mt-4 d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" onclick="userWindow.close()">
+            <i class="fa-solid fa-xmark me-1"></i> Cancel
+        </button>
+        <button type="button" class="btn btn-primary" onclick="submitUserForm()">
+            <i class="fa-solid fa-floppy-disk me-1"></i> Save
+        </button>
+    </div>
+</form>
+<link href="~/css/user.css" rel="stylesheet" />
+<script>
+    $.validator.unobtrusive.parse("#userForm");
+
+    $(document).ready(function () {
+        $.ajax({
+            url: '@Url.Action("GetRolesDropdown", "Role")',
+            type: 'GET',
+            success: function (data) {
+                var dropdown = $('#RoleDropdown');
+                dropdown.empty();
+                dropdown.append('<option value="">Select Role</option>');
+                $.each(data, function (index, item) {
+                    dropdown.append('<option value="' + item.Value + '">' + item.Text + '</option>');
+                });
+            },
+            error: function () {
+                console.error("Failed to load roles dropdown.");
+            }
+        });
+    });
+
+    function submitUserForm() {
+        if (!$("#userForm").valid()) return;
+
+        $.ajax({
+            url: '@Url.Action("_AddOrEdit", "User")',
+            type: 'POST',
+            data: $("#userForm").serialize(),
+            success: function (response) {
+                if (response.success) {
+                    userWindow.close();
+                    $("#gridUser").data("kendoGrid").dataSource.read();
+                    window.parent.showToast(" saved successfully!", "success");
+                } else {
+                    window.parent.showToast("Something went wrong!", "error");
+                }
+            },
+            error: function () {
+                window.parent.showToast("Server error occurred!", "error");
+            }
+        });
+    }
+</script>
+
+<style>
+    #userForm .form-label {
+        font-weight: 500;
+        color: #002d62;
+    }
+        
+    #userForm .form-control {
+        border-radius: 8px;
+        padding: 0.5rem;
+        box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    #userForm .btn-primary {
+        background: linear-gradient(90deg, #002d62, #0071bc);
+        border: none;
+    }
+        #userForm .btn-primary:hover {
+            background: linear-gradient(90deg, #001f47, #005a99);
+        }
+    #userForm .btn-secondary {
+        background-color: #6c757d;
+        border: none;
+    }
+        #userForm .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+</style>
+
+

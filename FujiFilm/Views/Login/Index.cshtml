@@ -1,0 +1,213 @@
+﻿@model FujiFilmModel.Login.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FujiFilm</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            background: url("../img/login-bg.jpg") no-repeat center center/cover;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+            body::before {
+                content: "";
+                background: url("../img/pattern.png") repeat;
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                opacity: 0.4;
+            }
+
+        .login-card {
+            position: relative;
+            background: #fff;
+            width: 380px;
+            padding: 50px 30px;
+            border-radius: 30px;
+            box-shadow: 0 0 35px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+            text-align: center;
+        }
+
+            .login-card::before,
+            .login-card::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                width: 100%;
+                height: 90px;
+                background: url("../img/img-6.png") no-repeat center center/cover;
+                z-index: -1;
+                border-radius: 30px 30px 0 0;
+            }
+
+            .login-card::before {
+                top: 0;
+            }
+
+            .login-card::after {
+                bottom: 0;
+                transform: rotate(180deg);
+            }
+
+            .login-card .logo img {
+                width: 100px;
+                margin-bottom: 10px;
+            }
+
+            .login-card h1 {
+                font-size: 23px;
+                font-weight: 500;
+                color: #000;
+                margin-bottom: 25px;
+            }
+
+        .form-control {
+            border: none;
+            border-bottom: 2px solid #bdbdbd;
+            border-radius: 0;
+            font-size: 13px;
+            padding: 10px 10px 10px 5px;
+            background: transparent !important;
+            outline: none;
+            color: #333;
+        }
+
+            .form-control:focus {
+                border-color: #3b63c5;
+                box-shadow: none;
+            }
+
+        .position-relative a {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #3b63c5;
+            font-size: 16px;
+        }
+
+        .form-check-input {
+            width: 15px;
+            height: 15px;
+            border: 2px solid #bdbdbd;
+            margin-right: 5px;
+        }
+
+        .btn-theme {
+            background-image: linear-gradient(to bottom, #3b63c5, #39a4ff);
+            color: #fff;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 5px;
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            transition: 0.3s ease;
+        }
+
+            .btn-theme:hover {
+                background-image: linear-gradient(to bottom, #355dbf, #3199f1);
+            }
+
+        .powered {
+            font-size: 12px;
+            color: #555;
+            margin-top: 15px;
+        }
+
+            .powered a {
+                color: #3b63c5;
+                font-weight: bold;
+                text-decoration: none;
+            }
+
+        @@media (max-width: 480px) {
+            .login-card
+
+        {
+            width: 90%;
+            padding: 35px 20px;
+        }
+
+        .login-card h1 {
+            font-size: 20px;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="logo text-center">
+            <img src="@Url.Content("~/img/logo.jpg")" alt="FujiFilm Logo" class="img-fluid" />
+        </div>
+        <h1>FujiFilm</h1>
+
+        <form method="post" autocomplete="off">
+            <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+
+            <div class="mb-3">
+                <input asp-for="UserName" class="form-control" placeholder="Username" required />
+                <span asp-validation-for="UserName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3 position-relative" id="show_hide_password">
+                <input asp-for="Password" type="password" class="form-control" placeholder="Password" required id="password" />
+                <a href="javascript:void(0);" id="fackEye"><i class="fa fa-eye-slash"></i></a>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check text-start mb-3">
+                <input asp-for="RememberMe" class="form-check-input" type="checkbox" id="rememberme" />
+                <label class="form-check-label" for="rememberme">Remember Me</label>
+            </div>
+
+            <button type="submit" class="btn-theme">Login</button>
+        </form>
+
+        <div class="powered">
+            Powered by <a href="http://www.wayinfotechsolutions.com/" target="_blank">Wayinfotech Solutions</a>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("#fackEye").on('click', function (event) {
+                event.preventDefault();
+                const input = $('#password');
+                const icon = $(this).find('i');
+                if (input.attr('type') === 'password') {
+                    input.attr('type', 'text');
+                    icon.removeClass('fa-eye-slash').addClass('fa-eye');
+                } else {
+                    input.attr('type', 'password');
+                    icon.removeClass('fa-eye').addClass('fa-eye-slash');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

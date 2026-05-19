@@ -1,0 +1,166 @@
+
+@using Kendo.Mvc.UI
+@{
+    ViewData["Title"] = "User Management";
+    var data = Model;
+} 
+
+<div id="toast-container"></div>
+
+<div class="container">
+    <div class="page-header mt-1 d-flex justify-content-between align-items-center shadow-sm">
+        <h5 class="m-0 fw-semibold text-dark">
+            <i class="fa-solid fa-users me-2 text-primary"></i> User Management
+        </h5>
+        <button class="btn btn-add-user" onclick="onAddUser()">
+            <i class="fa-solid fa-user-plus me-2"></i> Add New User
+        </button>
+    </div>
+
+   @(Html.Kendo().Grid<FujiFilmModel.UserModel.UserListViewModel>()
+        .Name("gridUser")
+        .Columns(columns =>
+        {
+            columns.Bound(p => p.Id).Hidden();
+            columns.Bound(p => p.Name).Title("Name").Width(160);
+            columns.Bound(p => p.UserName).Title("User Name").Width(130);
+            columns.Bound(p => p.Email).Title("Email").Width("25%");
+            columns.Bound(p => p.PhoneNumber).Title("Phone No").Width("13%");
+            columns.Bound(p => p.IsActive)
+            .Title("Active?")
+            .ClientTemplate(
+            "#= IsActive ? " +
+            "'<span class=\\\"text-success\\\"><i class=\\\"fa-solid fa-circle-check fa-lg\\\"></i></span>' : " +
+            "'<span class=\\\"text-danger\\\"><i class=\\\"fa-solid fa-circle-xmark fa-lg\\\"></i></span>' #"
+            )
+            .Width("8%");
+
+        })
+        .ToolBar(tools =>
+        {
+            tools.Excel().Text("Export to Excel");
+            tools.Pdf().Text("Export to PDF");
+            tools.Search();
+        })
+        .Pageable(pager => pager
+        .Refresh(true)
+        .ButtonCount(5)
+        .PageSizes(new int[] { 10, 20, 50 })
+        )
+        .Sortable()
+        .Scrollable()
+        .Filterable()
+        .DataSource(dataSource => dataSource
+        .Ajax()
+        .PageSize(10)
+        .Read(read => read.Action("GetUserList", "User")) 
+     ) 
+    )
+</div>
+
+<!-- Kendo Window container -->
+<div id="userWindow"></div>
+<link href="~/css/user.css" rel="stylesheet" />
+@section Scripts {
+    <script>
+        // Initialize Kendo Window once
+        var userWindow = $("#userWindow").kendoWindow({
+            modal: true,
+            width: "700px",
+            height: "auto",
+            visible: false,
+            actions: ["Close"]
+        }).data("kendoWindow");
+
+        // Open Add User popup
+        function onAddUser() {
+            userWindow.title("Add New User");
+            userWindow.refresh({
+                url: '@Url.Action("_AddOrEdit", "User")',
+                type: "GET",
+                complete: function () {
+                    // Rebind validation after content load
+                    $.validator.unobtrusive.parse("#userForm");
+                    userWindow.center().open();
+                }
+            });
+        }
+
+        // Open Edit User popup
+        function openUserPopup(id) {
+            var title = id == 0 ? "Add New User" : "Edit User";
+            userWindow.title(title);
+            userWindow.refresh({
+                url: '@Url.Action("_AddOrEdit", "User")' + '?id=' + id,
+                type: "GET",
+                complete: function () {
+                    $.validator.unobtrusive.parse("#userForm");
+                    userWindow.center().open();
+                }
+            });
+        }
+
+        // Show toast notification
+        function showToast(message, type) {
+            var toast = $('<div class="toast-message ' + type + '">' + message + '</div>');
+            $("#toast-container").append(toast);
+            setTimeout(function () {
+                toast.fadeOut(600, function () { $(this).remove(); });
+            }, 3000);
+        }
+
+        // Optional: handle edit buttons in grid
+        function editUser(id) {
+            openUserPopup(id);
+        }
+    </script>
+
+    <style>
+        /* Toast styling */
+        #toast-container {
+            position: fixed;
+            top: 60px;
+            right: 25px;
+            z-index: 9999;
+        }
+        .toast-message {
+            min-width: 270px;
+            padding: 14px 18px;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            margin-bottom: 12px;
+            opacity: 0;
+            transform: translateX(100%);
+            animation: slideIn 0.5s forwards, fadeOut 4.5s 2.5s forwards;
+        }
+
+            .toast-message.success {
+                background-color: #28a745;
+            }
+            .toast-message.error {
+                background-color: #dc3545;
+            }
+        @@keyframes slideIn {
+            from
+        {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        }
+        @@keyframes fadeOut {
+            to
+        {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+        }
+    </style>
+}
+

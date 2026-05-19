@@ -1,0 +1,437 @@
+@using FujiFilm.Controllers
+@using FujiFilm.Models
+@using FujiFilmData.EntityModel
+@using FujiFilmModel.EncryptModel
+@using Kendo.Mvc.UI
+@model EncryptViewModel
+
+@{
+    ViewData["Title"] = "Encryption Tool";
+    bool IsReprint = (bool)ViewBag.IsReprint;
+}
+<script>
+    function PrintItemBarcode(ev){
+        ev.preventDefault();
+        var grid = $("#encryptBarCodeGrid").data("kendoGrid");
+
+        var tr = $(ev.currentTarget).closest("tr");
+
+        var dataItem = grid.dataItem(tr);
+
+        var selectedItemBarcodes = [];
+
+        selectedItemBarcodes.push({
+            Id: dataItem.Id,
+            Param1: dataItem.Param1,
+            Param2: dataItem.Param2,
+            Param3: dataItem.Param3,
+            Param4: dataItem.Param4,
+            Param5: dataItem.Param5,
+            Result: dataItem.Result
+        });
+        PrintBarcode(selectedItemBarcodes);
+    }
+
+    function onencryptBarCodeGridDataBound() {
+        // Loop through every barcode container
+        $(".barcode").each(function () {
+            var $this = $(this);
+            var value = $this.data("value");
+
+            // Avoid re-init if already initialized
+            if ($this.data("kendoBarcode")) return;
+
+            // Initialize the Kendo Barcode widget dynamically
+            $this.kendoBarcode({
+                value: value,
+                type: "code128",  // or "code39", "ean13", etc.
+                //width: 100,
+                height: 40,
+                // border: {
+                //     width: 1,
+                //     color: "#000"
+                // }
+            });
+        });
+    }
+</script>
+
+<div class="container-fluid mt-1">
+    <h4 class="text-center text-white mb-2 py-2" style="background-color:#005a99; border-radius:5px;">
+        @(IsReprint ? "Reprint Barcode" : "Generate Barcode")
+    </h4>
+    <!-- Form -->
+    @if (!IsReprint)
+    {
+        <div class="card shadow-sm p-2 mx-auto" style="max-width: 100%; background-color:#001f47; border-radius:8px;">
+            <form asp-action="Index" method="post">
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-2">
+                        <input asp-for="Param1" class="form-control form-control-sm only-numeric"
+                               placeholder="Method Code" maxlength="10" />
+                    </div>
+                    <div class="col-12 col-md-2">
+                        <input asp-for="Param2" class="form-control form-control-sm only-numeric"
+                               placeholder="Reagent Number" maxlength="10" />
+                    </div>
+                    <div class="col-12 col-md-2">
+                        <input asp-for="Param3" class="form-control form-control-sm only-numeric"
+                               placeholder="Bootle Type" maxlength="10" />
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <input asp-for="Param4" class="form-control form-control-sm only-numeric"
+                               placeholder="BottleID" maxlength="10" />
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <input asp-for="Param5" class="form-control form-control-sm only-numeric"
+                               placeholder="Expiration Date" maxlength="10" />
+                    </div>
+
+                </div>
+                <div class="d-flex justify-content-end align-items-center mt-3 gap-2">
+                    <!-- File upload group -->
+                    <div class="input-group input-group-sm w-auto">
+                        <input type="file" id="fileupload" name="files"
+                               class="form-control form-control-sm"
+                               accept=".xlsx, .xls" />
+                        <button type="button" name="Upload" id="excelimport"
+                                class="btn btn-success btn-sm fw-bold px-3 d-flex align-items-center"
+                                title="Import Excel File">
+                            <i class="fa-solid fa-file-excel me-1"></i>
+                            <span id="importBtnText">Import</span>
+                            <span class="spinner-border spinner-border-sm ms-2 d-none"></span>
+                        </button>
+
+                    </div>
+                    <button type="submit"
+                            class="btn btn-light btn-sm px-3 fw-bold d-flex align-items-center">
+                        <i class="bi bi-key-fill me-1"></i> Generate
+                    </button>
+                </div>
+            </form>
+        </div>
+    }
+    <!-- Grid -->
+    <div class="mt-3" style="max-width:100%; padding:5px; background-color:#f8f9fa; border-radius:5px;">
+        @(
+                Html.Kendo().Grid<Encrypt>()
+                .Name("encryptBarCodeGrid")
+                .Columns(columns =>
+                {
+                    columns.Select().Title("Select All").Width(20);
+                    columns.Bound(p => p.Param1).Title("Method Code").Width(70).HtmlAttributes(new { @class = "grid-cell-style" });
+                    columns.Bound(p => p.Param2).Title("Reagent Number").Width(70).HtmlAttributes(new { @class = "grid-cell-style" });
+                    columns.Bound(p => p.Param3).Title("Bootle Type").Width(70).HtmlAttributes(new { @class = "grid-cell-style" });
+                    columns.Bound(p => p.Param4).Title("BottleID").Width(70).HtmlAttributes(new { @class = "grid-cell-style" });
+                    columns.Bound(p => p.Param5).Title("Expiration Date").Width(70).HtmlAttributes(new { @class = "grid-cell-style" });
+                    columns.Bound(p => p.Result)
+                    //.ClientTemplate("<span class='barcode-placeholder'></span>")
+                    .ClientTemplateId("barcodeTemplate")
+                    .Title("Encrypted Barcode").Width(180).HtmlAttributes(new { @class = "grid-cell-style" });
+                    columns.Bound(p => p.CreatedDate).Title("Generation Date").Width(180).Format("{0:dd-MMM-yyyy HH:mm:ss}").HtmlAttributes(new { @class = "grid-cell-style" });
+                    columns.Command(command => command.Custom("Print").Click("PrintItemBarcode")).Width(40);
+                })
+                .ToolBar(toolbar =>
+                {
+
+                    toolbar.Custom()
+                    .Text(" Print All")
+                    .HtmlAttributes(new { @class = "btn btn-sm btn-dark ms-2", id = "btnPrintSelectedItem", style = "font-size:11px; padding:2px 5px;", onclick = "PrintSelectedItemBarcode(event)" });
+                    toolbar.Excel().Text("Export Excel").HtmlAttributes(new { @class = "btn btn-sm btn-outline-secondary ms-2", style = "font-size:11px; padding:2px 5px;" });
+                                                                                                                                                                               // Custom Import Excel button
+                })
+                .Scrollable(s => s.Height(IsReprint ? 350 : 270))
+                .Sortable()
+                .Pageable(pageable => pageable
+                .Refresh(true)
+                .PageSizes(true)
+                .ButtonCount(3)
+                )
+                .HtmlAttributes(new { style = "font-size:12px;" })
+                .DataSource(ds => ds
+                .Ajax()
+                .Read(read => read.Action("GetGridData", "Encrypt", new { IsReprint = ViewBag.IsReprint }))
+                .PageSize(10)
+                )
+                .Events(events => events.DataBound("onencryptBarCodeGridDataBound"))
+                )
+    </div>
+    <script id="barcodeTemplate" type="text/x-kendo-template">
+        <div id="barcode_#= Id #" class="barcode" data-value="#= Result #"></div>
+    </script>
+    <!-- Loader Overlay -->
+    <div id="grid-loader-overlay">
+        <div class="loader-content">
+            <div class="spinner-border text-light" style="width: 3rem; height: 3rem;"></div>
+            <span class="text-light mt-2 fw-bold">Printing... Please wait</span>
+        </div>
+    </div>
+
+</div>
+
+<!-- Toast Notifications -->
+<div id="toast-container">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="toast-message success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="toast-message error">@TempData["ErrorMessage"]</div>
+    }
+</div>
+
+<!-- Toast Styling -->
+<style>
+    #toast-container {
+        position: fixed;
+        top: 50px;
+        right: 25px;
+        z-index: 9999;
+    }
+
+    .toast-message {
+        min-width: 250px;
+        padding: 10px 15px;
+        border-radius: 5px;
+        color: #fff;
+        font-weight: 600;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        margin-bottom: 10px;
+        opacity: 0;
+        transform: translateX(100%);
+        animation: slideIn 0.5s forwards, fadeOut 4.5s 2.5s forwards;
+    }
+
+        .toast-message.success {
+            background-color: #28a745;
+        }
+
+        .toast-message.error {
+            background-color: #dc3545;
+        }
+
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @@keyframes fadeOut {
+        to {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+    }
+
+    .grid-cell-style {
+        font-size: 12px;
+        padding: 2px !important;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    .k-grid .k-grid-toolbar {
+        display: flex !important;
+        justify-content: flex-end !important;
+    }
+
+    /* === Loader Overlay === */
+    #grid-loader-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        z-index: 1050;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+        #grid-loader-overlay .loader-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+</style>
+
+
+<script id="encryptBarCodeTemplate" type="text/x-kendo-template">
+    @(Html.Kendo().Barcode().Name("#:Result#").Value("CHEESE").Encoding(BarcodeSymbology.Code39).Width(280).Height(100))
+</script>
+@* @section Scripts {
+    <environment names="Development,Staging,Production">
+        <link href="~/css/barcode.css" rel="stylesheet" />
+        <script src="~/js/barcode/barcode.js"></script>
+    </environment>
+} *@
+
+<script>
+    function PrintSelectedItemBarcode(ev){
+        var grid = $("#encryptBarCodeGrid").data("kendoGrid");
+        var selectedRows = grid.select();
+
+            var selectedItemBarcodes = [];
+
+            selectedRows.each(function () {
+                var dataItem = grid.dataItem(this);
+                if (dataItem && dataItem.Result) {
+                    selectedItemBarcodes.push({
+                        Id: dataItem.Id,
+                        Param1: dataItem.Param1,
+                        Param2: dataItem.Param2,
+                        Param3: dataItem.Param3,
+                        Param4: dataItem.Param4,
+                        Param5: dataItem.Param5,
+                        Result: dataItem.Result
+                    });
+                }
+            });
+        PrintBarcode(selectedItemBarcodes);
+
+    }
+        function PrintBarcode(selectedItemBarcodes) {
+        if (!selectedItemBarcodes || selectedItemBarcodes.length === 0) {
+            showToast('error', 'No items selected for printing.');
+            return;
+        }
+
+        // ✅ Show loader
+        $("#grid-loader-overlay").css("display", "flex");
+
+        $.ajax({
+            url: '@Url.Action("PrintBarcode", "Encrypt")',
+            type: 'POST',
+            data: { data: selectedItemBarcodes },
+            xhrFields: { responseType: 'blob' },
+            success: function (data, status, xhr) {
+                if (xhr.status === 200 && data.size > 0) {
+                    var blob = new Blob([data], { type: "application/pdf" });
+                    var url = window.URL.createObjectURL(blob);
+                    var newWindow = window.open(url, "_blank");
+
+                    if (newWindow) {
+                        showToast('success', 'Print successful!');
+                    } else {
+                        showToast('error', 'Popup blocked! Please allow popups.');
+                    }
+
+                    // Refresh Grid
+                    var grid = $("#encryptBarCodeGrid").data("kendoGrid");
+                    grid.dataSource.read();
+                    grid.refresh();
+                } else {
+                    showToast('error', 'Failed to generate PDF for printing.');
+                }
+            },
+            error: function (xhr, status, error) {
+                showToast('error', 'Printing failed: ' + xhr.responseText);
+                console.error('Printing failed:', error);
+            },
+            complete: function () {
+                // ✅ Hide loader when done
+                $("#grid-loader-overlay").hide();
+            }
+        });
+    }
+
+    //=====================================Import Excel js=================================
+
+        $('#excelimport').on('click', function () {
+        var fileInput = $('#fileupload')[0];
+        if (fileInput.files.length === 0) {
+            showToast('error', 'Please select a file.');
+            return;
+        }
+
+        var allowedExtensions = ['xls', 'xlsx'];
+        var filename = fileInput.value;
+        var extension = filename.split('.').pop().toLowerCase();
+        if ($.inArray(extension, allowedExtensions) === -1) {
+            showToast('error', 'Please select only Excel files.');
+            return;
+        }
+
+        var formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+
+        // Show spinner & disable button
+        $('#excelimport').prop('disabled', true);
+        $('#importBtnText').text('Importing...');
+        $('.spinner-border').removeClass('d-none');
+
+        $.ajax({
+            url: '@Url.Action("ImportExcel", "Encrypt")',
+            type: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            headers: {
+                'XSRF-TOKEN': $('input:hidden[name="__RequestVerificationToken"]').val()
+            },
+            success: function (response) {
+                // response = { success: true/false, message: "..." }
+                if (response.success) {
+                    showToast('success', response.message);
+                } else {
+                    showToast('error', response.message);
+                }
+
+                // Refresh Kendo Grid
+                var grid = $("#encryptBarCodeGrid").data("kendoGrid");
+                grid.dataSource.read();
+                grid.refresh();
+
+                // Reset file input
+                $('#fileupload').val('');
+            },
+            error: function (xhr, status, error) {
+                showToast('error', 'Something went wrong while importing!');
+                console.error(error);
+            },
+            complete: function () {
+                // Hide spinner & enable button
+                $('#excelimport').prop('disabled', false);
+                $('#importBtnText').text('Import');
+                $('.spinner-border').addClass('d-none');
+            }
+        });
+    });
+        function showToast(type, message) {
+        var toastContainer = $("#toast-container");
+
+        // Create toast element
+        var toast = $('<div class="toast-message ' + type + '">' + message + '</div>');
+        toastContainer.append(toast);
+
+        // Animate and remove after 5 seconds
+        setTimeout(function () {
+            toast.fadeOut(500, function () {
+                $(this).remove();
+            });
+        }, 5000);
+    }
+    //==============Input Fields validation==============
+
+    $(document).on('input', '.only-numeric', function () {
+        this.value = this.value.replace(/[^0-9]/g, '');
+    });
+
+</script>
+
+<style>
+    .barcode.k-barcode text{
+        font-size:10px!important;
+    }
+</style>
+
+

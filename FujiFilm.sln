@@ -1,0 +1,49 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36310.24
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FujiFilm", "FujiFilm\FujiFilm.csproj", "{7DA0F579-164B-4C25-9486-0EA1D992B019}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FujiFilmBusiness", "FujiFilmBusiness\FujiFilmBusiness.csproj", "{F1737B7E-5927-429F-A8E9-41BC39680B84}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FujiFilmData", "FujiFilmData\FujiFilmData.csproj", "{368E6CF9-E1FF-479A-84A4-0DCF96A9FD9E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FujiFilmModel", "FujiFilmModel\FujiFilmModel.csproj", "{FF14F5DE-5B4E-4DAF-932C-068593EC2F00}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FujiFilmUtility", "FujiFilmUtility\FujiFilmUtility.csproj", "{EB473408-FB1D-4A6C-AFB4-8C0A08ABE146}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7DA0F579-164B-4C25-9486-0EA1D992B019}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7DA0F579-164B-4C25-9486-0EA1D992B019}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7DA0F579-164B-4C25-9486-0EA1D992B019}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7DA0F579-164B-4C25-9486-0EA1D992B019}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F1737B7E-5927-429F-A8E9-41BC39680B84}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F1737B7E-5927-429F-A8E9-41BC39680B84}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F1737B7E-5927-429F-A8E9-41BC39680B84}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F1737B7E-5927-429F-A8E9-41BC39680B84}.Release|Any CPU.Build.0 = Release|Any CPU
+		{368E6CF9-E1FF-479A-84A4-0DCF96A9FD9E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{368E6CF9-E1FF-479A-84A4-0DCF96A9FD9E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{368E6CF9-E1FF-479A-84A4-0DCF96A9FD9E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{368E6CF9-E1FF-479A-84A4-0DCF96A9FD9E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FF14F5DE-5B4E-4DAF-932C-068593EC2F00}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FF14F5DE-5B4E-4DAF-932C-068593EC2F00}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FF14F5DE-5B4E-4DAF-932C-068593EC2F00}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FF14F5DE-5B4E-4DAF-932C-068593EC2F00}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EB473408-FB1D-4A6C-AFB4-8C0A08ABE146}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EB473408-FB1D-4A6C-AFB4-8C0A08ABE146}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EB473408-FB1D-4A6C-AFB4-8C0A08ABE146}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EB473408-FB1D-4A6C-AFB4-8C0A08ABE146}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E1F981F2-793B-425D-BD14-728A2128E774}
+	EndGlobalSection
+EndGlobal
